@@ -1,4 +1,7 @@
 """The full cost optimizer: check the cache, then route, then call a model and cache the answer."""
+import random
+import time
+
 from .common import token_cost
 
 
@@ -34,14 +37,36 @@ class CostOptimizer:
                 "p_cheap_ok": None if p is None else round(p, 3)}
 
 
+class ProviderError(RuntimeError):
+    """Raised by DryRunClient to imitate a provider outage or timeout."""
+
+
 class DryRunClient:
-    """Stands in for a real API: no key, no cost. Prices still come from config so costs look real."""
+    """Stands in for a real API: no key, no cost. Prices still come from config so costs look real.
 
-    def __init__(self, cfg):
+    fail_rate:        share of calls that raise ProviderError, to exercise fallbacks.
+    fail_models:      only these model names fail (default: every model can fail).
+    simulate_latency: sleep like a real model would (bigger models and longer answers are slower).
+    """
+
+    def __init__(self, cfg, fail_rate=0.0, fail_models=None, simulate_latency=False, seed=None):
         self.cfg = cfg
+        self.fail_rate = fail_rate
+        self.fail_models = set(fail_models or [])
+        self.simulate_latency = simulate_latency
+        self.rng = random.Random(seed)
 
-    def complete(self, model_name, prompt, model_cfg=None, max_tokens=512, temperature=0.0):
-        in_tok, out_tok = int(len(prompt.split()) * 1.4) + 8, 250
+    def complete(self, model_name, prompt=None, model_cfg=None, max_tokens=512, temperature=0.0,
+                 retries=1, messages=None, timeout=None):
+        text = prompt if prompt is not None else " ".join(m.get("content", "") for m in messages or [])
+        can_fail = not self.fail_models or model_name in self.fail_models
+        if can_fail and self.rng.random() < self.fail_rate:
+            raise ProviderError(f"simulated outage for {model_name}")
+        in_tok, out_tok = int(len(text.split()) * 1.4) + 8, 250
+        price = (model_cfg or {}).get("output_price_per_m", 1.0)
+        latency = (0.05 + 0.25 * min(price, 20) / 20) * self.rng.uniform(0.7, 1.6)
+        if self.simulate_latency:
+            time.sleep(latency)
         return {"text": f"[dry-run answer from {model_name}]", "input_tokens": in_tok,
-                "output_tokens": out_tok, "latency_s": 0.0,
+                "output_tokens": out_tok, "latency_s": round(latency, 3),
                 "cost_usd": token_cost(model_cfg, in_tok, out_tok) if model_cfg else 0.0}

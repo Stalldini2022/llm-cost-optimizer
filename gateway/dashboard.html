@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateway dashboard</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2430; --quiet: #6b7280; --rule: #e5e7eb;
+    --cache: #2f9e6e; --cheap: #3b6fd8; --strong: #7a4cc2; --rejected: #d9822b; --errors: #c2413b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: baseline; gap: 16px; padding: 20px 28px 8px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; }
+  .sub { color: var(--quiet); }
+  .controls { margin-left: auto; display: flex; gap: 8px; align-items: center; color: var(--quiet); }
+  select { font: inherit; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
+  main { padding: 8px 28px 32px; display: grid; gap: 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .tile, .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+  .tile .label { color: var(--quiet); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .tile .value { font-size: 24px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tile .note { color: var(--quiet); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+  .panel h2 { font-size: 14px; margin: 0 0 2px; }
+  .panel .why { color: var(--quiet); font-size: 12px; margin: 0 0 8px; }
+  svg { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--quiet); margin-top: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); }
+  th { color: var(--quiet); font-weight: 500; font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; color: #fff; }
+  .empty { color: var(--quiet); padding: 24px 0; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Inference gateway</h1>
+  <span class="sub" id="status">loading…</span>
+  <div class="controls">
+    Window
+    <select id="window">
+      <option value="15" selected>15 min</option>
+      <option value="60">1 hour</option>
+      <option value="360">6 hours</option>
+      <option value="1440">24 hours</option>
+    </select>
+  </div>
+</header>
+<main>
+  <section class="tiles" id="tiles"></section>
+  <section class="grid2">
+    <div class="panel">
+      <h2>Where requests went</h2>
+      <p class="why">Each bar is one minute. Green answered from cache, blue cheap model, purple strong model.</p>
+      <div id="traffic"></div>
+      <div class="legend" id="traffic-legend"></div>
+    </div>
+    <div class="panel">
+      <h2>Spend vs. sending everything to the strong model</h2>
+      <p class="why">Cumulative dollars. The gap between the lines is what routing and caching saved.</p>
+      <div id="spend"></div>
+      <div class="legend"><span><i style="background:var(--strong)"></i>All-strong baseline</span><span><i style="background:var(--cache)"></i>Actual spend</span></div>
+    </div>
+    <div class="panel">
+      <h2>p95 latency of model calls</h2>
+      <p class="why">95% of model calls in each minute finished faster than this. Cache hits are excluded.</p>
+      <div id="latency"></div>
+    </div>
+    <div class="panel">
+      <h2>Users</h2>
+      <p class="why">Requests, spend and rejections (rate limit or budget) per API key.</p>
+      <div id="users"></div>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Recent requests</h2>
+    <p class="why">Newest first. Fallback means the first model failed and a backup answered.</p>
+    <div id="recent"></div>
+  </section>
+</main>
+<script>
+const COLORS = { cache: "var(--cache)", cheap: "var(--cheap)", strong: "var(--strong)", backup_strong: "var(--strong)",
+                 rejected: "var(--rejected)", errors: "var(--errors)", error: "var(--errors)" };
+const W = 640, H = 220, PAD = { l: 44, r: 12, t: 10, b: 26 };
+const fmt$ = v => v >= 1 ? "$" + v.toFixed(2) : "$" + v.toFixed(4);
+const fmtPct = v => (100 * v).toFixed(1) + "%";
+const fmtMs = v => v == null ? "–" : (v >= 1000 ? (v / 1000).toFixed(2) + " s" : Math.round(v) + " ms");
+const hhmm = t => new Date(t * 1000).toTimeString().slice(0, 5);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function niceMax(v) {
+  if (!(v > 0)) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+}
+
+function axes(maxY, series, yFmt) {
+  const ih = H - PAD.t - PAD.b, iw = W - PAD.l - PAD.r;
+  let g = "";
+  for (let i = 0; i <= 4; i++) {
+    const y = PAD.t + ih - ih * i / 4;
+    g += `<line x1="${PAD.l}" x2="${W - PAD.r}" y1="${y}" y2="${y}" stroke="var(--rule)"/>`;
+    g += `<text x="${PAD.l - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--quiet)">${yFmt(maxY * i / 4)}</text>`;
+  }
+  const step = Math.max(1, Math.ceil(series.length / 6));
+  series.forEach((s, i) => {
+    if (i % step === 0) {
+      const x = PAD.l + iw * (i + 0.5) / series.length;
+      g += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--quiet)">${hhmm(s.t)}</text>`;
+    }
+  });
+  return g;
+}
+
+function stackedBars(el, series, keys) {
+  const totals = series.map(s => keys.reduce((a, k) => a + (s[k] || 0), 0));
+  if (!totals.some(v => v > 0)) { el.innerHTML = '<div class="empty">No traffic in this window yet.</div>'; return; }
+  const maxY = niceMax(Math.max(...totals)), ih = H - PAD.t - PAD.b, iw = W - PAD.l - PAD.r;
+  const bw = Math.max(1, iw / series.length - 2);
+  let bars = "";
+  series.forEach((s, i) => {
+    let y = PAD.t + ih;
+    const x = PAD.l + iw * i / series.length + 1;
+    keys.forEach(k => {
+      const h = ih * (s[k] || 0) / maxY;
+      if (h > 0) { y -= h; bars += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${COLORS[k]}"><title>${hhmm(s.t)} ${k}: ${s[k]}</title></rect>`; }
+    });
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Requests per minute by destination">${axes(maxY, series, v => Math.round(v))}${bars}</svg>`;
+}
+
+function lines(el, series, specs, yFmt, emptyMsg) {
+  const all = specs.flatMap(sp => series.map(sp.value).filter(v => v != null));
+  if (!all.length || !all.some(v => v > 0)) { el.innerHTML = `<div class="empty">${emptyMsg}</div>`; return; }
+  const maxY = niceMax(Math.max(...all)), ih = H - PAD.t - PAD.b, iw = W - PAD.l - PAD.r;
+  let paths = "";
+  specs.forEach(sp => {
+    let d = "", pen = false;
+    series.forEach((s, i) => {
+      const v = sp.value(s);
+      if (v == null) { pen = false; return; }
+      const x = PAD.l + iw * (i + 0.5) / series.length, y = PAD.t + ih - ih * v / maxY;
+      d += (pen ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); pen = true;
+    });
+    paths += `<path d="${d}" fill="none" stroke="${sp.color}" stroke-width="2" stroke-linejoin="round"/>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(specs.map(s => s.name).join(", "))}">${axes(maxY, series, yFmt)}${paths}</svg>`;
+}
+
+function tile(label, value, note) {
+  return `<div class="tile"><div class="label">${label}</div><div class="value">${value}</div><div class="note">${note || "&nbsp;"}</div></div>`;
+}
+
+async function refresh() {
+  const minutes = document.getElementById("window").value;
+  let m;
+  try { m = await (await fetch(`/metrics?minutes=${minutes}`)).json(); }
+  catch (e) { document.getElementById("status").textContent = "cannot reach the gateway"; return; }
+  document.getElementById("status").textContent = `${m.requests} requests in the last ${m.window_minutes} min · updated ${new Date().toTimeString().slice(0, 8)}`;
+
+  document.getElementById("tiles").innerHTML = [
+    tile("Requests", m.requests, `${m.ok} answered`),
+    tile("Spend", fmt$(m.spend_usd), `baseline ${fmt$(m.baseline_usd)}`),
+    tile("Saved", m.baseline_usd ? m.savings_pct.toFixed(1) + "%" : "–", "vs. all strong model"),
+    tile("Cache hit rate", fmtPct(m.cache_hit_rate), `${m.cache_hits} hits · ${m.personal_skipped_cache} personal skipped`),
+    tile("p95 latency", fmtMs(m.p95_ms), `p50 ${fmtMs(m.p50_ms)} · model p95 ${fmtMs(m.p95_model_ms)}`),
+    tile("Errors", fmtPct(m.error_rate), `${m.errors_5xx} failed · ${m.fallbacks} fallbacks`),
+    tile("Rejected", m.rejected_429, "rate limit or budget"),
+  ].join("");
+
+  stackedBars(document.getElementById("traffic"), m.series, ["cache", "cheap", "strong", "rejected", "errors"]);
+  document.getElementById("traffic-legend").innerHTML = [["cache", "Cache"], ["cheap", "Cheap model"], ["strong", "Strong model"], ["rejected", "Rejected (429)"], ["errors", "Failed (5xx)"]]
+    .map(([k, n]) => `<span><i style="background:${COLORS[k]}"></i>${n}</span>`).join("");
+
+  let actual = 0, base = 0;
+  const cum = m.series.map(s => { actual += s.spend_usd; base += s.baseline_usd; return { t: s.t, actual, base }; });
+  lines(document.getElementById("spend"), cum,
+        [{ name: "baseline", value: s => s.base, color: "var(--strong)" }, { name: "actual", value: s => s.actual, color: "var(--cache)" }],
+        v => "$" + (v < 0.1 ? v.toFixed(3) : v.toFixed(2)), "No spend in this window yet.");
+  lines(document.getElementById("latency"), m.series, [{ name: "p95 latency", value: s => s.p95_ms, color: "var(--cheap)" }],
+        v => v >= 1000 ? (v / 1000).toFixed(1) + "s" : Math.round(v) + "ms", "No model calls in this window yet.");
+
+  const users = Object.entries(m.by_user).sort((a, b) => b[1].requests - a[1].requests);
+  document.getElementById("users").innerHTML = users.length ? `<table><tr><th>User</th><th class="num">Requests</th><th class="num">Spend</th><th class="num">Rejected</th></tr>` +
+    users.map(([u, s]) => `<tr><td>${esc(u)}</td><td class="num">${s.requests}</td><td class="num">${fmt$(s.spend_usd)}</td><td class="num">${s.rejected}</td></tr>`).join("") + "</table>"
+    : '<div class="empty">No users yet.</div>';
+
+  document.getElementById("recent").innerHTML = m.recent.length ? `<table><tr><th>Time</th><th>User</th><th>Result</th><th>Model</th><th class="num">Cost</th><th class="num">Latency</th><th>Notes</th></tr>` +
+    m.recent.map(r => {
+      const src = r.status === 200 ? r.source : (r.status === 429 ? "rejected" : "error");
+      const notes = [r.fallback_used ? "fallback" : "", r.personal ? "personal: not cached" : "",
+                     r.cache_similarity != null ? "similarity " + r.cache_similarity.toFixed(3) : "",
+                     r.status !== 200 && r.error ? r.error : ""].filter(Boolean).join(" · ");
+      return `<tr><td>${new Date(r.ts * 1000).toTimeString().slice(0, 8)}</td><td>${esc(r.user)}</td>` +
+             `<td><span class="pill" style="background:${COLORS[src] || "var(--quiet)"}">${esc(src)}</span></td>` +
+             `<td>${esc(r.model_name || "–")}</td><td class="num">${r.cost_usd != null ? fmt$(r.cost_usd) : "–"}</td>` +
+             `<td class="num">${fmtMs(r.latency_ms)}</td><td>${esc(notes)}</td></tr>`;
+    }).join("") + "</table>" : '<div class="empty">No requests yet. Run scripts/load_test.py to generate traffic.</div>';
+}
+
+document.getElementById("window").addEventListener("change", refresh);
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

@@ -7,3 +7,4 @@ data/responses.jsonl
 data/judged.jsonl
 data/test.jsonl
 .pytest_cache/
+data/gateway.db

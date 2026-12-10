@@ -16,6 +16,10 @@ models:
     name: YOUR_STRONG_MODEL         # e.g. a frontier model
     input_price_per_m: 3.00
     output_price_per_m: 15.00
+  backup_strong:                    # used by the gateway only when the strong model fails
+    name: YOUR_BACKUP_STRONG_MODEL  # ideally a different provider than `strong`
+    input_price_per_m: 2.00
+    output_price_per_m: 10.00
 
 judge:
   name: YOUR_JUDGE_MODEL            # a strong model; ideally not the same one you route to
@@ -44,3 +48,22 @@ cache:
   max_entries: 10000                # least-recently-used entries are evicted past this
   ttl_hours: 24                     # answers older than this are treated as stale; null = never expire
   max_wrong_rate: 0.01              # evaluation picks the highest hit rate under this wrong-answer rate
+
+gateway:
+  route_threshold: 0.5              # router threshold; pick it from the Stage 5 curve
+  timeout_s: 30                     # give up on a provider after this many seconds, then fall back
+  db_path: data/gateway.db          # SQLite log of every request (git-ignored)
+  fallback_chain:                   # models tried in order; keys refer to the models section
+    cheap: [cheap, strong]
+    strong: [strong, backup_strong, cheap]
+  api_keys:                         # demo keys. In production, keep keys out of files (env vars or a secrets store)
+    demo-key-alice: {user: alice, requests_per_minute: 300, daily_budget_usd: 5.00}
+    demo-key-bob:   {user: bob,   requests_per_minute: 10,  daily_budget_usd: 1.00}
+    demo-key-carol: {user: carol, requests_per_minute: 120, daily_budget_usd: 0.01}
+
+onboarding:                         # go/no-go thresholds for scripts/06_onboard_model.py
+  eval_prompts: 50                  # how many held-out prompts to test a candidate on
+  max_quality_drop: 0.25            # candidate's average judge score may be at most this much lower
+  max_cost_ratio: 1.10              # candidate may cost at most 10% more per prompt
+  max_p95_latency_ratio: 1.25       # candidate's p95 latency may be at most 25% higher
+  max_error_rate: 0.02              # share of calls that fail or can't be judged

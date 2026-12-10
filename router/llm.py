@@ -11,19 +11,20 @@ class LLMClient:
 
         key = os.environ.get(cfg["api"]["api_key_env"])
         if not key:
-            raise SystemExit(f"Set {cfg['api']['api_key_env']} first, or run with --synthetic.")
+            raise SystemExit(f"Set {cfg['api']['api_key_env']} first, or run with --synthetic / --dry-run.")
         self.client = OpenAI(base_url=cfg["api"]["base_url"], api_key=key)
         self.cfg = cfg
 
-    def complete(self, model_name, prompt, model_cfg=None, max_tokens=512, temperature=0.0, retries=3):
+    def complete(self, model_name, prompt=None, model_cfg=None, max_tokens=512, temperature=0.0,
+                 retries=3, messages=None, timeout=None):
+        """Send one chat request. Pass either `prompt` (a single user message) or full `messages`."""
+        messages = messages or [{"role": "user", "content": prompt}]
         for attempt in range(retries):
             try:
                 start = time.time()
                 resp = self.client.chat.completions.create(
-                    model=model_name,
-                    messages=[{"role": "user", "content": prompt}],
-                    max_tokens=max_tokens,
-                    temperature=temperature,
+                    model=model_name, messages=messages, max_tokens=max_tokens,
+                    temperature=temperature, timeout=timeout,
                 )
                 latency = time.time() - start
                 break

@@ -1,119 +1,138 @@
-# LLM Cost Optimizer: a learned router plus a semantic cache
+# LLM Cost Optimizer: an inference gateway with a learned router and a semantic cache
 
-> **Status: work in progress.** The chart below comes from the built-in *synthetic* demo data, not real models.
-> Replace it with your real results before you share this repo.
+> **Status: work in progress.** The charts and numbers below come from the built-in *synthetic* demo data and fake
+> models, not real ones. Replace them with real results before you share this repo.
 
-![Cost vs quality](results/cost_vs_quality.png)
+**Headline (fill in after a real run):** routing kept __% of the quality gap at __% of the cost of always using the
+strong model; the cache answered __% of requests for free with a __% wrong-answer rate.
 
-**Headline (fill in after a real run):** routing kept __% of the quality gap at __% of the cost of always using the strong model.
+An OpenAI-compatible API that sits in front of your LLM providers and cuts cost without hiding the tradeoffs:
 
-Two modules that cut LLM spend from different directions:
+| Layer | What it does |
+| --- | --- |
+| **Router** | A small classifier predicts whether a cheap model is good enough for each prompt |
+| **Semantic cache** | Answers repeated questions for free, with a threshold chosen by measured wrong-answer rate |
+| **Gateway** | Per-user API keys, rate limits, daily budgets, provider fallback, privacy-aware caching |
+| **Observability** | Every request logged; live dashboard of spend vs. baseline, cache hits, p95 latency, errors |
+| **Onboarding gate** | Tests a new model on held-out prompts and prints a go/no-go report against set thresholds |
 
-1. **Router:** sends each prompt to the cheapest model that can handle it.
-2. **Semantic cache:** skips the model call entirely when someone already asked the same question.
+![Gateway dashboard](results/dashboard.png)
 
-## Module 1: the router
-
-Most prompts don't need a frontier model. "What's the capital of Peru?" gets the same answer from a small model that
-costs a tiny fraction as much. This project trains a lightweight classifier that reads a prompt and predicts whether
-the cheap model's answer will be good enough. If yes, it goes to the cheap model; if not, to the strong one.
-One threshold sets the tradeoff between cost and quality.
-
-### How the router works
-
-1. **Collect:** send every training prompt to both models; record answers, tokens and cost.
-2. **Judge:** a judge model scores every answer from 1 to 10.
-3. **Label:** a prompt is "cheap is good enough" when the cheap score is within `margin` points of the strong score.
-4. **Train:** TF-IDF (or sentence embeddings) plus logistic regression predicts that label from the prompt text.
-5. **Evaluate:** on held-out prompts, sweep the threshold and plot cost against quality, compared with random routing
-   and a perfect-knowledge oracle.
-
-## Quick start
+## Quick start (no API key needed)
 
 ```bash
 pip install -r requirements.txt
 
-# Run the whole pipeline on synthetic data (no API key, no cost)
+# Train the router on synthetic data
 python scripts/01_collect.py --synthetic
 python scripts/02_judge.py --synthetic
 python scripts/03_train.py
 python scripts/04_evaluate.py
-python scripts/route.py "What is the capital of Peru?"
+
+# Start the gateway with fake models (the strong one fails 15% of the time, to exercise fallback)
+python scripts/serve.py --dry-run --fail-rate 0.15
+
+# In a second terminal: send a minute of realistic traffic, then open http://127.0.0.1:8000/dashboard
+python scripts/load_test.py
+
+# Try the onboarding gate on a simulated candidate model
+python scripts/06_onboard_model.py --role strong --candidate demo/worse --dry-run --sim-quality-shift -0.7
+
+python -m pytest tests     # 25 tests
 ```
 
-### With real models
+## How a request flows
 
-1. Edit `config.yaml`: set the cheap, strong and judge model names and their prices per million tokens.
-2. `export OPENROUTER_API_KEY=...` (or point `base_url` at any OpenAI-compatible API).
-3. Replace or extend `data/sample_prompts.jsonl` (one `{"id": ..., "prompt": ...}` per line). 40 prompts are
-   enough to test the plumbing; aim for 1,000+ for real results.
-4. Run the four scripts without `--synthetic`. Try `--limit 5` first to check cost.
-
-## Module 2: the semantic cache
-
-![Cache tradeoff](results/cache_tradeoff.png)
-
-Every prompt becomes a vector. If a new prompt's vector is close enough to a stored one (cosine similarity at
-or above a threshold), the stored answer is returned and no model is called. Too loose a threshold returns the
-answer to a *different* question ("capital of Chile" gets "capital of Peru"), so the threshold is chosen by
-measuring wrong answers, not just hits.
-
-```bash
-python scripts/05_cache_eval.py --synthetic      # sweep thresholds: hit rate vs wrong-answer rate
-python scripts/ask.py --dry-run "What is the capital of Peru?" "what is the capital of peru?"
-python -m pytest tests                           # unit tests for the cache
+```
+client ──► auth ──► rate limit ──► daily budget ──► privacy check ──► cache ──► router ──► model ──► log
+            401        429             429          (skip cache if    hit: $0    cheap or    fallback
+                                                     personal)                   strong      on failure
 ```
 
-Features: cosine-similarity lookup, LRU eviction, time-to-live for stale answers, saved-dollar tracking,
-and a pluggable encoder (`hashing` with no download, or `sentence-transformers` for paraphrases).
+Any OpenAI client works by changing its base URL:
 
-**Real evaluation:** `05_cache_eval.py --stream FILE.jsonl` takes any log of questions with an `intent` label
-(questions with the same intent should share an answer). Duplicate-question datasets work well for this.
+```python
+from openai import OpenAI
+client = OpenAI(base_url="http://127.0.0.1:8000/v1", api_key="demo-key-alice")
+r = client.chat.completions.create(model="auto", messages=[{"role": "user", "content": "What is the capital of Peru?"}])
+print(r.choices[0].message.content)
+```
 
-## Using both together
+`model` can be `auto` (router decides), `cheap` or `strong` (forced). Each response carries an `x_gateway` block that
+explains the decision: source, router probability, fallback, cost and latency.
 
-`router/pipeline.py` chains them: **cache lookup → router → model → store in cache.** `scripts/ask.py` runs that
-pipeline on your prompts and keeps the cache on disk between runs.
+## Module 1: the router
 
-## Router metrics
+Most prompts don't need a frontier model. The router predicts, from the prompt text alone, whether the cheap model's
+answer will be good enough.
+
+1. **Collect** answers from both models for every training prompt (`01_collect.py`; `00_get_prompts.py` downloads real
+   prompts from OpenAssistant oasst1, Apache-2.0).
+2. **Judge** each answer 1–10 with a third model (`02_judge.py`).
+3. **Label** a prompt "cheap is good enough" when its score is within `margin` of the strong score.
+4. **Train** TF-IDF + logistic regression (`03_train.py`).
+5. **Evaluate** on held-out prompts against random routing and a perfect oracle (`04_evaluate.py`).
+
+![Cost vs quality](results/cost_vs_quality.png)
 
 | Metric | Meaning |
 | --- | --- |
-| Quality | Average judge score of the answers actually served |
-| Cost % | Dollar cost as a share of sending every prompt to the strong model |
-| PGR | Performance gain recovered: how much of the quality gap between the two models you keep, (router quality − cheap quality) / (strong quality − cheap quality) |
+| PGR | Performance gain recovered: (router quality − cheap quality) / (strong quality − cheap quality) |
 | APGR | PGR averaged over every budget from 0% to 100% strong calls. Random routing scores 0.50 |
+
+## Module 2: the semantic cache
+
+Each prompt becomes a vector; a new prompt close enough to a stored one (cosine similarity ≥ threshold) gets the stored
+answer. The threshold is chosen by measuring **wrong answers**, not just hits (`05_cache_eval.py`).
+
+![Cache tradeoff](results/cache_tradeoff.png)
+
+## Module 3: the gateway
+
+`scripts/serve.py` runs a FastAPI server (`gateway/`):
+
+- **Auth and limits:** per-key sliding-window rate limits and daily dollar budgets, returning OpenAI-style 429 errors.
+- **Fallback:** if a provider errors or times out, the next model in `fallback_chain` answers; if all fail, 502.
+- **Privacy-aware caching:** prompts that look personal (first-person health questions, IDs, contact details) and
+  multi-turn conversations are never cached. This is a conservative heuristic, not a compliance control.
+- **Logging:** every request goes to SQLite (`data/gateway.db`); `/metrics` and `/dashboard` read from it.
+
+## Module 4: the model onboarding gate
+
+`scripts/06_onboard_model.py` runs a candidate model on held-out prompts, judges it, and checks quality, cost per
+prompt, p95 latency and error rate against thresholds in `config.yaml`. It writes a markdown report and exits with code
+0 (GO) or 1 (NO-GO), so it can block a release in CI. See `docs/LAUNCH_CHECKLIST.md` for the full launch process.
 
 ## Results
 
-_Fill in: models used, number of prompts, the chart, APGR, cost at 95% PGR, and two or three example prompts the router
-got right and wrong._
+_Fill in: models used, number of prompts, the charts, APGR, cost at 95% PGR, cache hit and wrong-answer rates, a
+load-test run against real models, and two or three examples the router got right and wrong._
 
 ## Limitations
 
 - An LLM judge is not a human. It can favor longer answers or answers in its own style.
-- The router is only as good as how closely your training prompts match real traffic.
-- Cost here counts answer tokens only, not the one-time cost of judging the training set.
-- The cache shares answers across users. Never cache personal or patient-specific questions without
-  scoping the cache per user; in regulated settings, cached answers are stored data.
-- The `hashing` encoder only matches shared words, so it misses most paraphrases. Use `sentence-transformers`
-  for a real semantic cache.
+- The router is only as good as how closely training prompts match real traffic, and it drifts as traffic changes.
+- The `hashing` cache encoder matches shared words, not meaning; `sentence-transformers` is needed for paraphrases.
+- The privacy check is keyword-based and will miss some personal prompts. Real deployments need a proper PII/PHI
+  detection service and per-user cache scoping.
+- Rate limits and the cache live in one process's memory; multiple servers would need a shared store such as Redis.
+- Demo API keys live in `config.yaml`; production keys belong in environment variables or a secrets manager.
 
 ## Project layout
 
 ```
-config.yaml            models, prices, settings
-router/                library code (client, judge, features, router, cache, pipeline, evaluation, synthetic data)
-scripts/01-04_*.py     the pipeline, one script per stage
-scripts/route.py       try the trained router on one prompt
-scripts/05_cache_eval.py  sweep cache thresholds on a question stream
-scripts/ask.py         cache + router + model, end to end
-tests/                 unit tests for the cache
-data/                  prompts in, responses and labels out
-results/               chart, curve.csv, summary.json
+config.yaml              models, prices, thresholds, gateway keys and limits
+router/                  router, cache, privacy check, judge, LLM client, evaluation, synthetic data
+gateway/                 FastAPI app, rate limiter, SQLite request log, dashboard page
+scripts/00-04_*.py       router pipeline: prompts, collect, judge, train, evaluate
+scripts/05_cache_eval.py cache threshold sweep
+scripts/06_onboard_model.py  go/no-go gate for new models
+scripts/serve.py         start the gateway;  scripts/load_test.py  send test traffic
+scripts/ask.py, route.py command-line demos
+docs/                    design doc and launch checklist
+tests/                   25 tests for cache, gateway, limits and privacy
 ```
 
 ## Related work
 
-This follows the setup of [RouteLLM](https://github.com/lm-sys/RouteLLM) (LMSYS), which introduced the APGR metric for
-routers.
+The router setup follows [RouteLLM](https://github.com/lm-sys/RouteLLM) (LMSYS), which introduced the APGR metric.

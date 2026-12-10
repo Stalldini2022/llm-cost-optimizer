@@ -49,7 +49,8 @@ def main():
 
     out = [{"id": r["id"], "prompt": r["prompt"], "label": r["label"], "p_cheap_ok": float(p),
             "cheap_score": r["cheap_score"], "strong_score": r["strong_score"],
-            "cheap_cost": r["cheap"]["cost_usd"], "strong_cost": r["strong"]["cost_usd"]}
+            "cheap_cost": r["cheap"]["cost_usd"], "strong_cost": r["strong"]["cost_usd"],
+            "cheap_latency": r["cheap"].get("latency_s"), "strong_latency": r["strong"].get("latency_s")}
            for r, p in zip(test, p_test)]
     write_jsonl(out, args.test_out)
     print(f"Saved model -> {args.model_out}\nSaved {len(out)} held-out test rows -> {args.test_out}")
