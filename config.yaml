@@ -1,0 +1,46 @@
+# LLM router configuration.
+# Any OpenAI-compatible endpoint works: OpenRouter, OpenAI, Together, a local Ollama or vLLM server.
+
+api:
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY   # name of the environment variable that holds your key
+
+models:
+  # Fill in real model names and prices from your provider's pricing page.
+  # Prices are USD per 1 million tokens. Check them before you trust any cost number.
+  cheap:
+    name: YOUR_CHEAP_MODEL          # e.g. a small 7-8B open model
+    input_price_per_m: 0.05
+    output_price_per_m: 0.08
+  strong:
+    name: YOUR_STRONG_MODEL         # e.g. a frontier model
+    input_price_per_m: 3.00
+    output_price_per_m: 15.00
+
+judge:
+  name: YOUR_JUDGE_MODEL            # a strong model; ideally not the same one you route to
+  max_tokens: 300
+
+generation:
+  max_tokens: 512
+  temperature: 0.0
+
+labeling:
+  # The cheap answer counts as "good enough" if its score is within `margin` of the strong answer's score.
+  margin: 1
+
+features:
+  backend: tfidf                    # tfidf (no download) or sentence-transformers
+  st_model: all-MiniLM-L6-v2
+
+training:
+  test_size: 0.3
+  seed: 42
+
+cache:
+  backend: hashing                  # hashing (no download) or sentence-transformers
+  st_model: all-MiniLM-L6-v2
+  threshold: 0.95                   # cosine similarity needed for a hit; pick it with 05_cache_eval.py
+  max_entries: 10000                # least-recently-used entries are evicted past this
+  ttl_hours: 24                     # answers older than this are treated as stale; null = never expire
+  max_wrong_rate: 0.01              # evaluation picks the highest hit rate under this wrong-answer rate

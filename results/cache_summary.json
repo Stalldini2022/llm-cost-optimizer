@@ -1,0 +1,387 @@
+{
+  "n_queries": 3000,
+  "distinct_intents": 1027,
+  "encoder": "hashing",
+  "max_wrong_rate": 0.01,
+  "chosen": {
+    "threshold": 0.95,
+    "hit_rate": 0.619,
+    "wrong_answer_rate": 0.0033333333333333335,
+    "precision": 0.9946149703823371,
+    "cost_saved_pct": 61.900000000000006,
+    "cache_size": 1143,
+    "wrong_examples": [
+      {
+        "asked": "Debug this approach: a an online bookstore that merges overlapping intervals fails under load. List likely root causes and fixes.",
+        "got_answer_for": "Debug this approach: a an online bookstore that merges overlapping intervals fails under load. List likely root causes and fixes. Be detailed.",
+        "similarity": 0.952
+      },
+      {
+        "asked": "Debug this approach: a a clinical trial tracker that parses nested JSON safely fails under load. List likely root causes and fixes. Be detailed.",
+        "got_answer_for": "Debug this approach: a a clinical trial tracker that parses nested JSON safely fails under load. List likely root causes and fixes.",
+        "similarity": 0.958
+      },
+      {
+        "asked": "Debug this approach: a an online bookstore that rate-limits API calls fails under load. List likely root causes and fixes. Be detailed.",
+        "got_answer_for": "Debug this approach: a an online bookstore that rate-limits API calls fails under load. List likely root causes and fixes.",
+        "similarity": 0.955
+      },
+      {
+        "asked": "Debug this approach: a a hospital appointment system that parses nested JSON safely fails under load. List likely root causes and fixes.",
+        "got_answer_for": "Debug this approach: a a hospital appointment system that parses nested JSON safely fails under load. List likely root causes and fixes. Be detailed.",
+        "similarity": 0.958
+      },
+      {
+        "asked": "Debug this approach: a a hospital appointment system that parses nested JSON safely fails under load. List likely root causes and fixes.",
+        "got_answer_for": "Debug this approach: a a hospital appointment system that parses nested JSON safely fails under load. List likely root causes and fixes. Be detailed.",
+        "similarity": 0.958
+      }
+    ]
+  },
+  "results": [
+    {
+      "threshold": 0.5,
+      "hit_rate": 0.9846666666666667,
+      "wrong_answer_rate": 0.8803333333333333,
+      "precision": 0.10595802301963439,
+      "cost_saved_pct": 98.46666666666667,
+      "cache_size": 46,
+      "wrong_examples": [
+        {
+          "asked": "What is the capital of Chile?",
+          "got_answer_for": "What is the capital of Peru?",
+          "similarity": 0.818
+        },
+        {
+          "asked": "what's the capital of Chile",
+          "got_answer_for": "What is the capital of Peru?",
+          "similarity": 0.545
+        },
+        {
+          "asked": "Summarize the pros and cons of remote work for a recruiter. This is for a work presentation.",
+          "got_answer_for": "Summarize the pros and cons of remote work for a client. This is for a work presentation.",
+          "similarity": 0.927
+        },
+        {
+          "asked": "Debug this approach: a a ride-sharing app that implements an LRU cache fails under load. List likely root causes and fixes. Write it for a 10-year-old.",
+          "got_answer_for": "Debug this approach: a a ride-sharing app that finds the longest palindromic substring fails under load. List likely root causes and fixes. I'm a nurse.",
+          "similarity": 0.672
+        },
+        {
+          "asked": "Which city is the capital of France?",
+          "got_answer_for": "What is the capital of Peru?",
+          "similarity": 0.585
+        }
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "hit_rate": 0.9773333333333334,
+      "wrong_answer_rate": 0.7996666666666666,
+      "precision": 0.18178717598908595,
+      "cost_saved_pct": 97.73333333333335,
+      "cache_size": 68,
+      "wrong_examples": [
+        {
+          "asked": "What is the capital of Chile?",
+          "got_answer_for": "What is the capital of Peru?",
+          "similarity": 0.818
+        },
+        {
+          "asked": "Summarize the pros and cons of remote work for a recruiter. This is for a work presentation.",
+          "got_answer_for": "Summarize the pros and cons of remote work for a client. This is for a work presentation.",
+          "similarity": 0.927
+        },
+        {
+          "asked": "Debug this approach: a a ride-sharing app that implements an LRU cache fails under load. List likely root causes and fixes. Write it for a 10-year-old.",
+          "got_answer_for": "Debug this approach: a a ride-sharing app that finds the longest palindromic substring fails under load. List likely root causes and fixes. I'm a nurse.",
+          "similarity": 0.672
+        },
+        {
+          "asked": "Write a polite email asking a nurse to move our meeting to next week. Give an example.",
+          "got_answer_for": "Write a polite email asking a recruiter to move our meeting to next week. Answer in two sentences.",
+          "similarity": 0.737
+        },
+        {
+          "asked": "Design a database schema for a clinical trial tracker and explain the tradeoffs of your design. Include sources I could check.",
+          "got_answer_for": "Design a database schema for a hospital appointment system and explain the tradeoffs of your design. Use bullet points.",
+          "similarity": 0.652
+        }
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "hit_rate": 0.945,
+      "wrong_answer_rate": 0.7046666666666667,
+      "precision": 0.254320987654321,
+      "cost_saved_pct": 94.50000000000001,
+      "cache_size": 165,
+      "wrong_examples": [
+        {
+          "asked": "What is the capital of Chile?",
+          "got_answer_for": "What is the capital of Peru?",
+          "similarity": 0.818
+        },
+        {
+          "asked": "Summarize the pros and cons of remote work for a recruiter. This is for a work presentation.",
+          "got_answer_for": "Summarize the pros and cons of remote work for a client. This is for a work presentation.",
+          "similarity": 0.927
+        },
+        {
+          "asked": "Write a polite email asking a nurse to move our meeting to next week. Give an example.",
+          "got_answer_for": "Write a polite email asking a recruiter to move our meeting to next week. Answer in two sentences.",
+          "similarity": 0.737
+        },
+        {
+          "asked": "Debug this approach: a a clinical trial tracker that parses nested JSON safely fails under load. List likely root causes and fixes. I'm a nurse.",
+          "got_answer_for": "Debug this approach: a a ride-sharing app that finds the longest palindromic substring fails under load. List likely root causes and fixes. I'm a nurse.",
+          "similarity": 0.707
+        },
+        {
+          "asked": "Write a polite email asking a nurse to move our meeting to next week. Use bullet points.",
+          "got_answer_for": "Write a polite email asking a recruiter to move our meeting to next week. Answer in two sentences.",
+          "similarity": 0.737
+        }
+      ]
+    },
+    {
+      "threshold": 0.75,
+      "hit_rate": 0.928,
+      "wrong_answer_rate": 0.6723333333333333,
+      "precision": 0.2755028735632184,
+      "cost_saved_pct": 92.80000000000001,
+      "cache_size": 216,
+      "wrong_examples": [
+        {
+          "asked": "What is the capital of Chile?",
+          "got_answer_for": "What is the capital of Peru?",
+          "similarity": 0.818
+        },
+        {
+          "asked": "Summarize the pros and cons of remote work for a recruiter. This is for a work presentation.",
+          "got_answer_for": "Summarize the pros and cons of remote work for a client. This is for a work presentation.",
+          "similarity": 0.927
+        },
+        {
+          "asked": "Write a polite email asking a nurse to move our meeting to next week. Use bullet points.",
+          "got_answer_for": "Write a polite email asking a nurse to move our meeting to next week. Give an example.",
+          "similarity": 0.838
+        },
+        {
+          "asked": "Which city is the capital of Mexico?",
+          "got_answer_for": "Which city is the capital of France?",
+          "similarity": 0.846
+        },
+        {
+          "asked": "What language is spoken in Germany?",
+          "got_answer_for": "What language is spoken in India?",
+          "similarity": 0.818
+        }
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "hit_rate": 0.908,
+      "wrong_answer_rate": 0.6346666666666667,
+      "precision": 0.3010279001468429,
+      "cost_saved_pct": 90.8,
+      "cache_size": 276,
+      "wrong_examples": [
+        {
+          "asked": "What is the capital of Chile?",
+          "got_answer_for": "What is the capital of Peru?",
+          "similarity": 0.818
+        },
+        {
+          "asked": "Summarize the pros and cons of remote work for a recruiter. This is for a work presentation.",
+          "got_answer_for": "Summarize the pros and cons of remote work for a client. This is for a work presentation.",
+          "similarity": 0.927
+        },
+        {
+          "asked": "Write a polite email asking a nurse to move our meeting to next week. Use bullet points.",
+          "got_answer_for": "Write a polite email asking a nurse to move our meeting to next week. Give an example.",
+          "similarity": 0.838
+        },
+        {
+          "asked": "Which city is the capital of Mexico?",
+          "got_answer_for": "Which city is the capital of France?",
+          "similarity": 0.846
+        },
+        {
+          "asked": "What language is spoken in Germany?",
+          "got_answer_for": "What language is spoken in India?",
+          "similarity": 0.818
+        }
+      ]
+    },
+    {
+      "threshold": 0.85,
+      "hit_rate": 0.792,
+      "wrong_answer_rate": 0.33066666666666666,
+      "precision": 0.5824915824915825,
+      "cost_saved_pct": 79.2,
+      "cache_size": 624,
+      "wrong_examples": [
+        {
+          "asked": "Summarize the pros and cons of remote work for a recruiter. This is for a work presentation.",
+          "got_answer_for": "Summarize the pros and cons of remote work for a client. This is for a work presentation.",
+          "similarity": 0.927
+        },
+        {
+          "asked": "Write a polite email asking a client to move our meeting to next week. Give an example.",
+          "got_answer_for": "Write a polite email asking a nurse to move our meeting to next week. Give an example.",
+          "similarity": 0.919
+        },
+        {
+          "asked": "Debug this approach: a a clinical trial tracker that implements an LRU cache fails under load. List likely root causes and fixes. Write it for a 10-year-old.",
+          "got_answer_for": "Debug this approach: a a ride-sharing app that implements an LRU cache fails under load. List likely root causes and fixes. Write it for a 10-year-old.",
+          "similarity": 0.889
+        },
+        {
+          "asked": "Debug this approach: a a ride-sharing app that finds the longest palindromic substring fails under load. List likely root causes and fixes. Keep it short.",
+          "got_answer_for": "Debug this approach: a a ride-sharing app that finds the longest palindromic substring fails under load. List likely root causes and fixes. I'm a nurse.",
+          "similarity": 0.876
+        },
+        {
+          "asked": "Design a database schema for a payroll service and explain the tradeoffs of your design. Use bullet points.",
+          "got_answer_for": "Design a database schema for a hospital appointment system and explain the tradeoffs of your design. Use bullet points.",
+          "similarity": 0.85
+        }
+      ]
+    },
+    {
+      "threshold": 0.9,
+      "hit_rate": 0.6926666666666667,
+      "wrong_answer_rate": 0.16333333333333333,
+      "precision": 0.7641963426371511,
+      "cost_saved_pct": 69.26666666666667,
+      "cache_size": 922,
+      "wrong_examples": [
+        {
+          "asked": "Summarize the pros and cons of remote work for a recruiter. This is for a work presentation.",
+          "got_answer_for": "Summarize the pros and cons of remote work for a client. This is for a work presentation.",
+          "similarity": 0.927
+        },
+        {
+          "asked": "Write a polite email asking a client to move our meeting to next week. Give an example.",
+          "got_answer_for": "Write a polite email asking a nurse to move our meeting to next week. Give an example.",
+          "similarity": 0.919
+        },
+        {
+          "asked": "Design a database schema for an online bookstore and explain the tradeoffs of your design. Be detailed.",
+          "got_answer_for": "Design a database schema for an online bookstore and explain the tradeoffs of your design.",
+          "similarity": 0.941
+        },
+        {
+          "asked": "Write a polite email asking a nurse to move our meeting to next week. Answer in two sentences.",
+          "got_answer_for": "Write a polite email asking a recruiter to move our meeting to next week. Answer in two sentences.",
+          "similarity": 0.923
+        },
+        {
+          "asked": "Write a polite email asking a teacher to move our meeting to next week. Give an example.",
+          "got_answer_for": "Write a polite email asking a nurse to move our meeting to next week. Give an example.",
+          "similarity": 0.919
+        }
+      ]
+    },
+    {
+      "threshold": 0.93,
+      "hit_rate": 0.6333333333333333,
+      "wrong_answer_rate": 0.03133333333333333,
+      "precision": 0.9505263157894737,
+      "cost_saved_pct": 63.333333333333336,
+      "cache_size": 1100,
+      "wrong_examples": [
+        {
+          "asked": "Design a database schema for an online bookstore and explain the tradeoffs of your design. Be detailed.",
+          "got_answer_for": "Design a database schema for an online bookstore and explain the tradeoffs of your design.",
+          "similarity": 0.941
+        },
+        {
+          "asked": "Write a polite email asking a client to move our meeting to next week. Be detailed.",
+          "got_answer_for": "Write a polite email asking a client to move our meeting to next week.",
+          "similarity": 0.941
+        },
+        {
+          "asked": "Write a Python function that parses nested JSON safely, include unit tests and explain the time complexity. Be detailed.",
+          "got_answer_for": "Write a Python function that parses nested JSON safely, include unit tests and explain the time complexity.",
+          "similarity": 0.944
+        },
+        {
+          "asked": "Write a Python function that parses nested JSON safely, include unit tests and explain the time complexity. Be detailed.",
+          "got_answer_for": "Write a Python function that parses nested JSON safely, include unit tests and explain the time complexity.",
+          "similarity": 0.944
+        },
+        {
+          "asked": "Write a polite email asking a recruiter to move our meeting to next week. This is for a work presentation.",
+          "got_answer_for": "Write a polite email asking a client to move our meeting to next week. This is for a work presentation.",
+          "similarity": 0.936
+        }
+      ]
+    },
+    {
+      "threshold": 0.95,
+      "hit_rate": 0.619,
+      "wrong_answer_rate": 0.0033333333333333335,
+      "precision": 0.9946149703823371,
+      "cost_saved_pct": 61.900000000000006,
+      "cache_size": 1143,
+      "wrong_examples": [
+        {
+          "asked": "Debug this approach: a an online bookstore that merges overlapping intervals fails under load. List likely root causes and fixes.",
+          "got_answer_for": "Debug this approach: a an online bookstore that merges overlapping intervals fails under load. List likely root causes and fixes. Be detailed.",
+          "similarity": 0.952
+        },
+        {
+          "asked": "Debug this approach: a a clinical trial tracker that parses nested JSON safely fails under load. List likely root causes and fixes. Be detailed.",
+          "got_answer_for": "Debug this approach: a a clinical trial tracker that parses nested JSON safely fails under load. List likely root causes and fixes.",
+          "similarity": 0.958
+        },
+        {
+          "asked": "Debug this approach: a an online bookstore that rate-limits API calls fails under load. List likely root causes and fixes. Be detailed.",
+          "got_answer_for": "Debug this approach: a an online bookstore that rate-limits API calls fails under load. List likely root causes and fixes.",
+          "similarity": 0.955
+        },
+        {
+          "asked": "Debug this approach: a a hospital appointment system that parses nested JSON safely fails under load. List likely root causes and fixes.",
+          "got_answer_for": "Debug this approach: a a hospital appointment system that parses nested JSON safely fails under load. List likely root causes and fixes. Be detailed.",
+          "similarity": 0.958
+        },
+        {
+          "asked": "Debug this approach: a a hospital appointment system that parses nested JSON safely fails under load. List likely root causes and fixes.",
+          "got_answer_for": "Debug this approach: a a hospital appointment system that parses nested JSON safely fails under load. List likely root causes and fixes. Be detailed.",
+          "similarity": 0.958
+        }
+      ]
+    },
+    {
+      "threshold": 0.97,
+      "hit_rate": 0.616,
+      "wrong_answer_rate": 0.0,
+      "precision": 1.0,
+      "cost_saved_pct": 61.6,
+      "cache_size": 1152,
+      "wrong_examples": []
+    },
+    {
+      "threshold": 0.99,
+      "hit_rate": 0.616,
+      "wrong_answer_rate": 0.0,
+      "precision": 1.0,
+      "cost_saved_pct": 61.6,
+      "cache_size": 1152,
+      "wrong_examples": []
+    },
+    {
+      "threshold": 0.9999,
+      "hit_rate": 0.616,
+      "wrong_answer_rate": 0.0,
+      "precision": 1.0,
+      "cost_saved_pct": 61.6,
+      "cache_size": 1152,
+      "wrong_examples": []
+    }
+  ]
+}
+
+git remote set-url origin https: //github.com/stalldini/llm-cost-optimizer.git

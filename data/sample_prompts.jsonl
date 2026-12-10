@@ -1,0 +1,40 @@
+{"id": "s-000", "prompt": "What is the capital of Australia?"}
+{"id": "s-001", "prompt": "Convert 72 degrees Fahrenheit to Celsius."}
+{"id": "s-002", "prompt": "Give me three synonyms for 'important'."}
+{"id": "s-003", "prompt": "What does HIPAA stand for?"}
+{"id": "s-004", "prompt": "Fix the grammar: 'Me and him goes to the store yesterday.'"}
+{"id": "s-005", "prompt": "What is 17 times 23?"}
+{"id": "s-006", "prompt": "Name the planets in order from the Sun."}
+{"id": "s-007", "prompt": "Write a one-line subject for an email rescheduling a meeting."}
+{"id": "s-008", "prompt": "What is the boiling point of water at sea level in Fahrenheit?"}
+{"id": "s-009", "prompt": "Translate 'Where is the hospital?' into French."}
+{"id": "s-010", "prompt": "List five common symptoms of dehydration."}
+{"id": "s-011", "prompt": "What year did the first iPhone come out?"}
+{"id": "s-012", "prompt": "Explain what an API is to a non-technical manager in three sentences."}
+{"id": "s-013", "prompt": "Summarize the difference between a 401(k) and a Roth IRA."}
+{"id": "s-014", "prompt": "Write a friendly reminder email to a team about a project deadline on Friday."}
+{"id": "s-015", "prompt": "Explain how vaccines train the immune system, for a high school student."}
+{"id": "s-016", "prompt": "What are the pros and cons of microservices versus a monolith?"}
+{"id": "s-017", "prompt": "Give me a 5-day beginner workout plan with no equipment."}
+{"id": "s-018", "prompt": "Explain what a p-value means without using jargon."}
+{"id": "s-019", "prompt": "Rewrite this sentence to sound more professional: 'we messed up the release, sorry guys'."}
+{"id": "s-020", "prompt": "What is the difference between precision and recall? Give an example."}
+{"id": "s-021", "prompt": "Explain the CAP theorem with a real-world example."}
+{"id": "s-022", "prompt": "Write a SQL query that returns the top 5 customers by total order value from tables customers(id, name) and orders(id, customer_id, amount)."}
+{"id": "s-023", "prompt": "Write a Python function that merges overlapping intervals, with unit tests and time complexity."}
+{"id": "s-024", "prompt": "Prove that there are infinitely many prime numbers."}
+{"id": "s-025", "prompt": "Design a database schema for a hospital appointment system and explain the tradeoffs."}
+{"id": "s-026", "prompt": "A patient takes a drug with a half-life of 6 hours. If they take 200 mg at 8am, how much remains at 8pm the next day? Show your work."}
+{"id": "s-027", "prompt": "Implement an LRU cache in Python with O(1) get and put, and explain why it is O(1)."}
+{"id": "s-028", "prompt": "What are the main risks of deploying an LLM to summarize clinical notes, and how would you mitigate each?"}
+{"id": "s-029", "prompt": "Explain why the Monty Hall problem's answer is to switch, and address the most common objection."}
+{"id": "s-030", "prompt": "Write a regex that validates US phone numbers in the formats (555) 555-5555, 555-555-5555 and 5555555555, and explain each part."}
+{"id": "s-031", "prompt": "Compare the economic effects of a carbon tax versus cap-and-trade, including who bears the cost."}
+{"id": "s-032", "prompt": "Debug: my Python script uses multiprocessing and hangs on macOS but not Linux. What are likely causes?"}
+{"id": "s-033", "prompt": "Explain how transformer attention works, including the role of queries, keys and values, with a small numeric example."}
+{"id": "s-034", "prompt": "Write a project plan outline for migrating a 200-person company from on-prem email to a cloud provider."}
+{"id": "s-035", "prompt": "If a test for a disease is 99% sensitive and 95% specific and the disease affects 1% of people, what is the chance a positive result is a true positive? Show the math."}
+{"id": "s-036", "prompt": "Write a bash one-liner that finds the 10 largest files under the current directory."}
+{"id": "s-037", "prompt": "Explain the tradeoffs between fine-tuning a model and using retrieval-augmented generation for a company knowledge base."}
+{"id": "s-038", "prompt": "Draft a short policy paragraph on acceptable use of AI tools by employees at a healthcare company."}
+{"id": "s-039", "prompt": "Write a function in JavaScript that debounces another function, and explain when you would use it instead of throttling."}

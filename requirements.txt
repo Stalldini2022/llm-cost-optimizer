@@ -1,0 +1,10 @@
+openai>=1.40
+scikit-learn>=1.4
+numpy>=1.26
+matplotlib>=3.8
+pyyaml>=6.0
+joblib>=1.3
+# Optional, better features (Stage 3 upgrade):
+# sentence-transformers>=3.0
+pytest>=8.0
+scipy>=1.11
