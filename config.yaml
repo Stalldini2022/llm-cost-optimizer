@@ -9,15 +9,15 @@ models:
   # Fill in real model names and prices from your provider's pricing page.
   # Prices are USD per 1 million tokens. Check them before you trust any cost number.
   cheap:
-    name: YOUR_CHEAP_MODEL          # e.g. a small 7-8B open model
+    name: meta-llama/llama-3.1-8b-instruct          # e.g. a small 7-8B open model
     input_price_per_m: 0.05
     output_price_per_m: 0.08
   strong:
-    name: YOUR_STRONG_MODEL         # e.g. a frontier model
+    name: anthropic/claude-sonnet-5.5                # e.g. a frontier model
     input_price_per_m: 3.00
     output_price_per_m: 15.00
-  backup_strong:                    # used by the gateway only when the strong model fails
-    name: YOUR_BACKUP_STRONG_MODEL  # ideally a different provider than `strong`
+  backup_strong: openai/gpt-6-sol                    # used by the gateway only when the strong model fails
+    name:   # ideally a different provider than `strong`
     input_price_per_m: 2.00
     output_price_per_m: 10.00
 
