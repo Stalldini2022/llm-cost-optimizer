@@ -1,19 +1,19 @@
 {
-  "n_test": 180,
-  "quality_cheap": 6.833333333333333,
-  "quality_strong": 8.355555555555556,
-  "cost_cheap": 0.00441691,
-  "cost_strong": 0.798117,
-  "oracle_quality": 8.488888888888889,
-  "oracle_cost_pct_of_strong": 78.66560917760178,
-  "apgr_router": 0.6482615291875873,
+  "n_test": 299,
+  "quality_cheap": 6.719063545150502,
+  "quality_strong": 8.68227424749164,
+  "cost_cheap": 0.05238612,
+  "cost_strong": 4.013593999999999,
+  "oracle_quality": 8.749163879598662,
+  "oracle_cost_pct_of_strong": 86.03667286726063,
+  "apgr_router": 0.490937028700804,
   "apgr_random": 0.5,
   "at_95pct_gap_recovered": {
-    "threshold": 0.765,
-    "share_strong": 0.95,
-    "quality": 8.327777777777778,
-    "cost": 0.77258308,
-    "cost_pct_of_strong": 96.80072971757274,
-    "pgr": 0.9817518248175178
+    "threshold": 0.66,
+    "share_strong": 0.9498327759197325,
+    "quality": 8.585284280936454,
+    "cost": 3.8760169400000004,
+    "cost_pct_of_strong": 96.57222280081147,
+    "pgr": 0.9505962521294714
   }
 }

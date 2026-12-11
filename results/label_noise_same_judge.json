@@ -1,0 +1,13 @@
+{
+  "prompts": 99,
+  "judge": "openai/gpt-6-sol",
+  "same_judge": true,
+  "temperature": 0.7,
+  "dry_run": false,
+  "score_exact_agreement": 0.7474747474747475,
+  "score_within_1": 0.9848484848484849,
+  "score_mean_abs_diff": 0.2676767676767677,
+  "score_correlation": 0.9692167498401606,
+  "label_flip_rate": 0.08080808080808081,
+  "interpretation": "Low noise: labels are mostly stable, so label noise isn't what limits the router."
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "tag": "openai/gpt-6-sol@0.7",
+    "prompts": 99,
+    "label_agreement": 0.9191919191919192,
+    "original": {
+      "judge": "openai/gpt-6-sol (original)",
+      "avg_cheap": 6.646464646464646,
+      "avg_strong": 8.656565656565656,
+      "gap": 2.01010101010101,
+      "cheap_good_enough": 0.46464646464646464,
+      "score_vs_length": -0.037080282356851596,
+      "gap_vs_length_gap": 0.33968447340657876,
+      "oracle_cost_pct": 82.641034893714
+    },
+    "second": {
+      "judge": "openai/gpt-6-sol@0.7",
+      "avg_cheap": 6.606060606060606,
+      "avg_strong": 8.525252525252526,
+      "gap": 1.9191919191919191,
+      "cheap_good_enough": 0.46464646464646464,
+      "score_vs_length": -0.04162827079350135,
+      "gap_vs_length_gap": 0.26998534078429265,
+      "oracle_cost_pct": 78.43782929983081
+    },
+    "notes": []
+  },
+  {
+    "tag": "google/gemini-3.6-flash@0.0",
+    "prompts": 84,
+    "label_agreement": 0.6309523809523809,
+    "original": {
+      "judge": "openai/gpt-6-sol (original)",
+      "avg_cheap": 7.154761904761905,
+      "avg_strong": 8.773809523809524,
+      "gap": 1.619047619047619,
+      "cheap_good_enough": 0.5357142857142857,
+      "score_vs_length": -0.02943308522942156,
+      "gap_vs_length_gap": 0.23434666155420483,
+      "oracle_cost_pct": 80.87355138054633
+    },
+    "second": {
+      "judge": "google/gemini-3.6-flash@0.0",
+      "avg_cheap": 9.30952380952381,
+      "avg_strong": 9.785714285714286,
+      "gap": 0.47619047619047616,
+      "cheap_good_enough": 0.8809523809523809,
+      "score_vs_length": -0.03741493127490794,
+      "gap_vs_length_gap": 0.19388991235954287,
+      "oracle_cost_pct": 29.496069137129215
+    },
+    "notes": [
+      "The judges see different quality gaps (1.6 vs 0.5 points): how much better the strong model is depends on who is grading."
+    ]
+  }
+]

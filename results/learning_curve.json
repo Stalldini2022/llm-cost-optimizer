@@ -1,0 +1,45 @@
+{
+  "n_prompts": 994,
+  "features": "embeddings",
+  "C": 0.1,
+  "n_test": 248,
+  "splits": 5,
+  "table": [
+    {
+      "train_size": 50,
+      "auc_mean": 0.5489627100840335,
+      "auc_sd": 0.021659559752967242,
+      "apgr_mean": 0.5093624897783847,
+      "apgr_sd": 0.02128319502617064
+    },
+    {
+      "train_size": 100,
+      "auc_mean": 0.5524290966386555,
+      "auc_sd": 0.03259590307040083,
+      "apgr_mean": 0.5135641407986586,
+      "apgr_sd": 0.02205514421339242
+    },
+    {
+      "train_size": 200,
+      "auc_mean": 0.5508403361344538,
+      "auc_sd": 0.04775984766723634,
+      "apgr_mean": 0.5130747136191917,
+      "apgr_sd": 0.014272878531427642
+    },
+    {
+      "train_size": 400,
+      "auc_mean": 0.5425288865546218,
+      "auc_sd": 0.045625375904252925,
+      "apgr_mean": 0.5192733337226508,
+      "apgr_sd": 0.013127575721671664
+    },
+    {
+      "train_size": 746,
+      "auc_mean": 0.541032037815126,
+      "auc_sd": 0.02812532488297951,
+      "apgr_mean": 0.5157585513269506,
+      "apgr_sd": 0.013755109155372456
+    }
+  ],
+  "verdict": "AUC is still near 0.5 at the largest size: no reliable signal yet. More data might help, but check label noise (09_label_noise.py) before spending more."
+}

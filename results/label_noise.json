@@ -1,0 +1,13 @@
+{
+  "prompts": 84,
+  "judge": "google/gemini-3.6-flash",
+  "same_judge": false,
+  "temperature": 0.0,
+  "dry_run": false,
+  "score_exact_agreement": 0.17857142857142858,
+  "score_within_1": 0.5952380952380952,
+  "score_mean_abs_diff": 1.5833333333333333,
+  "score_correlation": 0.6641769926161705,
+  "label_flip_rate": 0.36904761904761907,
+  "interpretation": "High noise: many labels are close to coin flips, which caps any router's accuracy. Average several judgments, use a second judge, or widen the margin before buying more data."
+}

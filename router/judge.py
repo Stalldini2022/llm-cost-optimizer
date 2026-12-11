@@ -24,7 +24,7 @@ def parse_rating(text):
     return max(1.0, min(10.0, float(m.group(1))))
 
 
-def judge(client, judge_model, question, answer, max_tokens=300):
+def judge(client, judge_model, question, answer, max_tokens=300, temperature=0.0):
     out = client.complete(judge_model, JUDGE_PROMPT.format(question=question, answer=answer),
-                          max_tokens=max_tokens, temperature=0.0)
+                          max_tokens=max_tokens, temperature=temperature)
     return parse_rating(out["text"]), out["text"]

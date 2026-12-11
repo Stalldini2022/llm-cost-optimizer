@@ -1,0 +1,141 @@
+{
+  "n_prompts": 994,
+  "label_rate": 0.44969818913480886,
+  "repeats": 3,
+  "features": "embeddings",
+  "oracle_router_cost_pct": 83.7082348016066,
+  "oracle_cascade_cost_pct": 84.85218387081851,
+  "results": [
+    {
+      "name": "Router: prompt embeddings",
+      "cascade": false,
+      "auc_mean": 0.5586148812455379,
+      "auc_std": 0.023168756137670624,
+      "apgr": 0.5239109858143873,
+      "at_90": {
+        "threshold": 0.53,
+        "share_strong": 0.9114688128772636,
+        "quality": 8.546277665995976,
+        "pgr": 0.9240769630785237,
+        "cost_pct_of_strong": 94.43564930163164,
+        "p50_latency_s": 7.7285,
+        "p95_latency_s": 27.529149999999994
+      },
+      "at_95": {
+        "threshold": 0.54,
+        "share_strong": 0.959758551307847,
+        "quality": 8.625754527162979,
+        "pgr": 0.9651586063442544,
+        "cost_pct_of_strong": 97.0848167230656,
+        "p50_latency_s": 7.89,
+        "p95_latency_s": 27.529149999999994
+      },
+      "seconds": 0.7
+    },
+    {
+      "name": "Router: prompt embeddings, cost-weighted",
+      "cascade": false,
+      "auc_mean": 0.5348351778791939,
+      "auc_std": 0.022969961912483197,
+      "apgr": 0.5201288561548008,
+      "at_90": {
+        "threshold": 0.53,
+        "share_strong": 0.8943661971830986,
+        "quality": 8.512072434607646,
+        "pgr": 0.9063962558502342,
+        "cost_pct_of_strong": 88.88617153298783,
+        "p50_latency_s": 7.561999999999999,
+        "p95_latency_s": 26.54764999999999
+      },
+      "at_95": {
+        "threshold": 0.54,
+        "share_strong": 0.948692152917505,
+        "quality": 8.61066398390342,
+        "pgr": 0.9573582943317731,
+        "cost_pct_of_strong": 94.4968233223409,
+        "p50_latency_s": 7.8095,
+        "p95_latency_s": 26.881099999999996
+      },
+      "seconds": 0.6
+    },
+    {
+      "name": "Cascade: answer signals",
+      "cascade": true,
+      "auc_mean": 0.6405159938733799,
+      "auc_std": 0.04137647429409392,
+      "apgr": 0.5427248305992202,
+      "at_90": {
+        "threshold": 0.615,
+        "share_strong": 0.8501006036217303,
+        "quality": 8.502012072434608,
+        "pgr": 0.9011960478419142,
+        "cost_pct_of_strong": 96.48888907551203,
+        "p50_latency_s": 12.246500000000001,
+        "p95_latency_s": 34.555749999999954
+      },
+      "at_95": {
+        "threshold": 0.73,
+        "share_strong": 0.9275653923541247,
+        "quality": 8.598591549295774,
+        "pgr": 0.9511180447217888,
+        "cost_pct_of_strong": 99.70112372120028,
+        "p50_latency_s": 12.266,
+        "p95_latency_s": 35.08889999999996
+      },
+      "seconds": 0.7
+    },
+    {
+      "name": "Cascade: answer embeddings",
+      "cascade": true,
+      "auc_mean": 0.5866612557211465,
+      "auc_std": 0.02679286908794015,
+      "apgr": 0.5360419482464109,
+      "at_90": {
+        "threshold": 0.53,
+        "share_strong": 0.869215291750503,
+        "quality": 8.50503018108652,
+        "pgr": 0.9027561102444103,
+        "cost_pct_of_strong": 92.16522922847679,
+        "p50_latency_s": 11.5715,
+        "p95_latency_s": 34.15824999999998
+      },
+      "at_95": {
+        "threshold": 0.54,
+        "share_strong": 0.93158953722334,
+        "quality": 8.605633802816902,
+        "pgr": 0.9547581903276137,
+        "cost_pct_of_strong": 97.36599310156433,
+        "p50_latency_s": 12.1065,
+        "p95_latency_s": 34.555749999999954
+      },
+      "seconds": 0.5
+    },
+    {
+      "name": "Cascade: prompt + answer + signals",
+      "cascade": true,
+      "auc_mean": 0.5708867529710742,
+      "auc_std": 0.038522861452962374,
+      "apgr": 0.5343817866222156,
+      "at_90": {
+        "threshold": 0.935,
+        "share_strong": 0.8822937625754528,
+        "quality": 8.506036217303823,
+        "pgr": 0.903276131045242,
+        "cost_pct_of_strong": 93.47866691723462,
+        "p50_latency_s": 11.682500000000001,
+        "p95_latency_s": 35.08889999999996
+      },
+      "at_95": {
+        "threshold": 0.975,
+        "share_strong": 0.937625754527163,
+        "quality": 8.605633802816902,
+        "pgr": 0.9547581903276137,
+        "cost_pct_of_strong": 97.23484106153768,
+        "p50_latency_s": 12.0535,
+        "p95_latency_s": 35.08889999999996
+      },
+      "seconds": 1.6
+    }
+  ],
+  "verdict": "Cascade: answer signals beats the prompt-only router: AUC 0.641 vs 0.559 (+0.082, beyond noise). At 95% of the quality gap it spends 100% of all-strong vs 97% for the router, with p95 latency 35.1s vs 27.5s."
+}

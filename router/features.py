@@ -39,3 +39,22 @@ class Embedder:
 def length_features(texts):
     """Cheap extra signal: longer prompts are often harder. Not used by default; try adding it."""
     return np.array([[len(t), t.count("\n"), len(t.split())] for t in texts], dtype=float)
+
+
+def cached_embeddings(texts, model_name="all-MiniLM-L6-v2", cache_dir="data"):
+    """Sentence embeddings for a list of texts, saved to disk so repeat runs are instant.
+    Raises ImportError if sentence-transformers is not installed."""
+    import hashlib
+    from pathlib import Path
+
+    texts = list(texts)
+    key = hashlib.sha1(("\n".join(texts) + model_name).encode()).hexdigest()[:16]
+    path = Path(cache_dir) / f"emb_{key}.npy"
+    if path.exists():
+        return np.load(path)
+    from sentence_transformers import SentenceTransformer
+    print(f"Computing sentence embeddings with {model_name} (first time for this data)...")
+    X = SentenceTransformer(model_name).encode(texts, normalize_embeddings=True, show_progress_bar=False)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.save(path, X)
+    return X

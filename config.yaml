@@ -6,27 +6,25 @@ api:
   api_key_env: OPENROUTER_API_KEY   # name of the environment variable that holds your key
 
 models:
-  # Fill in real model names and prices from your provider's pricing page.
-  # Prices are USD per 1 million tokens. Check them before you trust any cost number.
   cheap:
-    name: meta-llama/llama-3.1-8b-instruct          # e.g. a small 7-8B open model
-    input_price_per_m: 0.05
-    output_price_per_m: 0.08
+    name: meta-llama/llama-3.3-70b-instruct
+    input_price_per_m: 0.1
+    output_price_per_m: 0.32
   strong:
-    name: anthropic/claude-sonnet-5.5                # e.g. a frontier model
-    input_price_per_m: 3.00
-    output_price_per_m: 15.00
-  backup_strong: openai/gpt-6-sol                    # used by the gateway only when the strong model fails
-    name:   # ideally a different provider than `strong`
+    name: anthropic/claude-sonnet-5.5
+    input_price_per_m: 2.00
+    output_price_per_m: 10.00
+  backup_strong:
+    name: openai/gpt-6-sol
     input_price_per_m: 2.00
     output_price_per_m: 10.00
 
 judge:
-  name: YOUR_JUDGE_MODEL            # a strong model; ideally not the same one you route to
-  max_tokens: 300
+  name: openai/gpt-6-sol
+  max_tokens: 500
 
 generation:
-  max_tokens: 512
+  max_tokens: 4000
   temperature: 0.0
 
 labeling:
@@ -34,7 +32,7 @@ labeling:
   margin: 1
 
 features:
-  backend: tfidf                    # tfidf (no download) or sentence-transformers
+  backend: sentence-transformers                    # tfidf (no download) or sentence-transformers
   st_model: all-MiniLM-L6-v2
 
 training:
