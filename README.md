@@ -1,7 +1,10 @@
 # LLM Cost Optimizer: an inference gateway with a learned router and a semantic cache
 
+![tests](https://github.com/Stalldini2022/llm-cost-optimizer/actions/workflows/tests.yml/badge.svg) ![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg) ![python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)
+
 **Headline:** on 1,000 real prompts, the savings from routing depended more on *which LLM graded the answers* than on
-the router. Under one judge a perfect router would cut cost by about 19%; under another, by about 71%. Prompt-only
+the router. On the same 84 prompts and answers, a perfect router would cut cost by about 19% under one LLM judge and
+about 71% under another (across all 994 judged prompts, the original judge's ceiling was about 16%). Prompt-only
 routing barely beat random (AUC 0.56). A cascade that inspects the cheap model's answer predicted better (AUC 0.64)
 but saved nothing at a 95% quality target. Every number, and how to reproduce it, is in [Results](#results).
 
@@ -143,7 +146,7 @@ On a 299-prompt held-out split:
 | Trained router | APGR 0.491 (random: 0.500) | 97% of all-strong at 95% of the quality gap |
 
 The cheap model is good enough on 45% of prompts at about 1/77th of the price, yet perfect routing saves only about
-14%. **The prompts the cheap model handles are mostly short and cheap already; the cost sits in long answers that need
+14% on this split (about 16% across all 994 prompts; see the table under finding 5). **The prompts the cheap model handles are mostly short and cheap already; the cost sits in long answers that need
 the strong model.**
 
 ![Cost vs quality](results/cost_vs_quality.png)
@@ -160,7 +163,8 @@ Repeated 5-fold cross-validation (3 repeats, every prompt tested 3 times):
 | Prompt length and shape only | 0.528 | 0.033 | 0.515 |
 | Random | 0.500 | | 0.500 |
 
-The signal is real (clearly above 0.5 given the spread) but too small to save money. A 200-prompt pilot had suggested
+Across all 994 prompts, a perfect router would cost 84% of all-strong (about 16% savings). The signal is real
+(clearly above 0.5 given the spread) but too small to save money. A 200-prompt pilot had suggested
 AUC 0.61; the full run showed that was noise.
 
 ### 3. More data would not help
@@ -213,12 +217,22 @@ everything 9–10, a ceiling effect that leaves little room to tell answers apar
 more useful one, but neither has been checked against human labels yet. Neither judge rewards longer answers, so the
 cascade's gain is not judge length bias.
 
+**Which prompts each savings figure uses.** Every figure is the most a perfect router could save, measured on a
+different set of prompts:
+
+| Prompts | Judge | Perfect-router cost | Maximum savings |
+| --- | --- | --- | --- |
+| All 994 judged prompts (cross-validation, finding 2) | gpt-6-sol | 84% of all-strong | about 16% |
+| 299-prompt held-out split (finding 1) | gpt-6-sol | 86% of all-strong | about 14% |
+| 84 prompts scored by both judges (this finding) | gpt-6-sol | 81% of all-strong | about 19% |
+| 84 prompts scored by both judges (this finding) | gemini-3.6-flash | 29% of all-strong | about 71% |
+
 ### Conclusions
 
-1. **Validate the judge before trusting any routing result.** The savings ceiling swung from 19% to 71% with the
-   grader alone. A small human-labeled set is the cheapest insurance in the pipeline.
+1. **Validate the judge before trusting any routing result.** On the same 84 prompts, the savings ceiling swung
+   from 19% to 71% with the grader alone. A small human-labeled set is the cheapest insurance in the pipeline.
 2. **Measure the ceiling first.** The perfect-router calculation costs nothing and showed routing could save at most
-   about 15% here, before any model was trained.
+   about 16% across all 994 prompts, before any model was trained.
 3. **For this model pair and traffic, don't route on the prompt.** If routing is wanted, a cascade on the answer is
    the better design, with its latency cost on escalations made explicit.
 4. **Spend on other levers:** caching, output-length limits, provider prompt caching, or a cheaper strong model.
@@ -302,8 +316,13 @@ same batch sizes on the raw GPU ([full table](perf/results/batched_bench.md)).
 | 32 | 357 tok/s | 89.6 ms | 11 tok/s | | |
 
 - **1–4 users share one pass over the weights:** step time barely moves, so output rises 3.5×.
-- **A 5th user makes every step 48% slower** and total output drops. The shape fits llama.cpp switching GPU code
-  paths above 4 sequences; that is inferred from the data, not yet confirmed in the source.
+- **A 5th user makes every step 48% slower**: each user is about a third slower and total output drops about 15%.
+- **The cliff is in llama.cpp's integer matrix-vector (MMVQ) shader path.** llama.cpp's Vulkan backend uses
+  matrix-vector shaders for up to 8 sequences (`mul_mat_vec_max_cols = 8`) and, on this GPU, an integer-math (MMVQ)
+  version of them. With MMVQ turned off (`GGML_VK_DISABLE_MMVQ=1`), the jump at 5 disappears and step time climbs
+  smoothly, but about 2.8× slower overall (69 ms at 4 users, 85 at 5, 121 at 8). So MMVQ is still the right default;
+  its 5–8-sequence versions are the slow band. The likely cause, register pressure or lower occupancy in those wider
+  shaders, has not been confirmed with a profiler. Single run, one machine and driver.
 - **From 16 to 32, step time is nearly flat**, so output reaches 7.6× one user.
 - **The server costs about 15%** versus the raw GPU (HTTP, scheduling, interleaving new prompts).
 

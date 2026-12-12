@@ -21,3 +21,28 @@ llama_batched_bench: n_kv_max = 16384, n_batch = 2048, n_ubatch = 512, flash_att
 |   128 |    128 |   32 |   8192 |    4.379 |   935.40 |   11.472 |   357.05 |   15.851 |   516.83 |
 
 S_TG = total generation tokens/s across the batch. The batch-1 prefill (147 tok/s) includes warm-up.
+
+## Same test with the integer matrix-vector shader turned off
+
+Command (same model and settings, `GGML_VK_DISABLE_MMVQ=1` set first):
+
+    llama-batched-bench -m Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf -ngl 99 --load-mode none -c 16384 -npp 128 -ntg 128 -npl 4,5,6,8
+
+|    PP |     TG |    B |   N_KV |   T_PP s | S_PP t/s |   T_TG s | S_TG t/s |      T s |    S t/s |
+|-------|--------|------|--------|----------|----------|----------|----------|----------|----------|
+|   128 |    128 |    4 |   1024 |    0.592 |   864.48 |    8.839 |    57.92 |    9.431 |   108.57 |
+|   128 |    128 |    5 |   1280 |    1.446 |   442.73 |   10.881 |    58.82 |   12.326 |   103.84 |
+|   128 |    128 |    6 |   1536 |    1.416 |   542.20 |   12.495 |    61.46 |   13.912 |   110.41 |
+|   128 |    128 |    8 |   2048 |    1.820 |   562.56 |   15.435 |    66.34 |   17.255 |   118.69 |
+
+Step time (T_TG / 128) with MMVQ on vs. off:
+
+| Users | MMVQ on | MMVQ off |
+| --- | --- | --- |
+| 4 | 24.5 ms | 69.1 ms |
+| 5 | 36.3 ms | 85.0 ms |
+| 6 | 39.4 ms | 97.6 ms |
+| 8 | 48.1 ms | 120.6 ms |
+
+With MMVQ off there is no jump at 5, only a steady climb, but every batch size is much slower. The cliff therefore sits
+in the MMVQ path's 5-8-sequence shaders. Single run; the cause inside those shaders is not yet profiled.
