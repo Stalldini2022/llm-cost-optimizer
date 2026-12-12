@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "date": "2026-12-12T06:18:07",
+    "machine": "Windows-11-10.0.26300-SP0",
+    "model": "C:\\Users\\astal\\.lmstudio\\models\\lmstudio-community\\Meta-Llama-3.1-8B-Instruct-GGUF\\Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+    "levels": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "rounds": 3,
+    "n_predict": 256,
+    "ctx_per_slot": 1024,
+    "watts": 90,
+    "kwh_price": 0.17,
+    "hardware_cost": 500,
+    "years": 3,
+    "utilization": 1.0,
+    "power_per_hr": 0.015300000000000001,
+    "hardware_per_hr": 0.01902587519025875
+  },
+  "rows": [
+    {
+      "users": 1,
+      "requests": 3,
+      "throughput_tps": 43.453308918837365,
+      "user_tps_mean": 45.413955310606774,
+      "user_tps_min": 44.85706296885321,
+      "ttft_p50_s": 0.2773950999999215,
+      "ttft_p95_s": 0.30671107000071063,
+      "cost_per_m_tokens": 0.2194301324310413
+    },
+    {
+      "users": 2,
+      "requests": 6,
+      "throughput_tps": 77.7461598812961,
+      "user_tps_mean": 42.12700266010521,
+      "user_tps_min": 41.427678377794265,
+      "ttft_p50_s": 0.3849168000001555,
+      "ttft_p95_s": 0.8607581249998475,
+      "cost_per_m_tokens": 0.1226422674146935
+    },
+    {
+      "users": 4,
+      "requests": 12,
+      "throughput_tps": 108.00935647926994,
+      "user_tps_mean": 31.131968025465795,
+      "user_tps_min": 19.911137918877756,
+      "ttft_p50_s": 0.5797546000003422,
+      "ttft_p95_s": 0.5910788649997812,
+      "cost_per_m_tokens": 0.08827906804960423
+    },
+    {
+      "users": 8,
+      "requests": 24,
+      "throughput_tps": 117.52949849334516,
+      "user_tps_mean": 15.76310677800879,
+      "user_tps_min": 13.827097428070799,
+      "ttft_p50_s": 0.8921253500002422,
+      "ttft_p95_s": 1.5584272550007428,
+      "cost_per_m_tokens": 0.08112827377687931
+    },
+    {
+      "users": 16,
+      "requests": 48,
+      "throughput_tps": 155.81212175879824,
+      "user_tps_mean": 10.443133264251786,
+      "user_tps_min": 10.404854691389575,
+      "ttft_p50_s": 1.8605380000003606,
+      "ttft_p95_s": 2.0257777599996643,
+      "cost_per_m_tokens": 0.06119527301853856
+    }
+  ]
+}

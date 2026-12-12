@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "date": "2026-12-12T05:50:05",
+    "machine": "Windows-11-10.0.26300-SP0",
+    "cpu": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
+    "device": [
+      "ggml_vulkan: Found 1 Vulkan devices:",
+      "ggml_vulkan: 0 = AMD Radeon(TM) 8060S Graphics (AMD proprietary driver) | uma: 1 | rebar: 1 | fp16: 1 | bf16: 1 | fp4: 0 | warp size: 64 | shared memory: 32768 | int dot: 1 | matrix cores: KHR_coopmat"
+    ],
+    "ram_in_use_pct": 48.8,
+    "reps": 10,
+    "n_prompt": 512,
+    "n_gen": 128,
+    "ngl": 99,
+    "mts": 8000,
+    "bus_bits": 256,
+    "load_mode": "none",
+    "theoretical_gbs": 256.0
+  },
+  "fit": null,
+  "rows": [
+    {
+      "model": "Meta-Llama-3.1-8B-Instruct-Q8_0.gguf",
+      "size_gb": 8.532934912,
+      "params_b": 8.030261312,
+      "backend": "",
+      "pp_tps": 1122.694104,
+      "pp_sd": 33.25583,
+      "tg_tps": 28.27217,
+      "tg_sd": 0.090718
+    }
+  ]
+}

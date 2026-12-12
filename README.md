@@ -5,7 +5,11 @@ the router. Under one judge a perfect router would cut cost by about 19%; under 
 routing barely beat random (AUC 0.56). A cascade that inspects the cheap model's answer predicted better (AUC 0.64)
 but saved nothing at a 95% quality target. Every number, and how to reproduce it, is in [Results](#results).
 
-> The router and judge results come from real models and real API spend. The gateway, cache and
+**Performance lab:** on an AMD laptop GPU, local generation ran at about 94% of the memory-bandwidth roofline plus a
+fixed 2.3 ms per token, and batching was nearly free up to 4 users, fell off a cliff at 5, and reached 7.6× at 32.
+See [Performance lab](#performance-lab-local-inference-on-an-amd-laptop).
+
+> The router and judge results come from real models ($25.38 of API spend, pilots included). The gateway, cache and
 > onboarding-gate demos run on synthetic data and fake models.
 
 An OpenAI-compatible API that sits in front of your LLM providers and cuts cost without hiding the tradeoffs:
@@ -244,6 +248,77 @@ python scripts/11_compare_judges.py
 
 Set `OPENROUTER_API_KEY` in your environment first, never in a file. Raw answers and scores are not committed.
 
+## Performance lab: local inference on an AMD laptop
+
+The router asks *which* model should answer; the performance lab asks how fast a model can answer, and why.
+Hardware: ASUS ProArt PX13, AMD Ryzen AI Max+ 388, Radeon 8060S integrated GPU, 32 GB unified LPDDR5X-8000 memory
+(256-bit bus, 256 GB/s theoretical), 16 GB assigned to the GPU. Engine: llama.cpp, Vulkan build. Models: Llama 3.2 3B
+and Llama 3.1 8B in GGUF (Q4_K_M and Q8_0).
+
+### Roofline: generation is memory-bound
+
+`perf/01_roofline.py` runs `llama-bench` on each model (10 repetitions) and fits
+*time per token = model size ÷ bandwidth + fixed overhead*.
+
+| Model | Size | Generation | Time per token | Effective bandwidth | Prefill |
+| --- | --- | --- | --- | --- | --- |
+| Llama 3.2 3B Q4_K_M | 2.01 GB | 98.2 ± 1.7 tok/s | 10.2 ms | 198 GB/s | 2,069 tok/s |
+| Llama 3.1 8B Q4_K_M | 4.91 GB | 46.6 ± 0.3 tok/s | 21.5 ms | 229 GB/s | 956 tok/s |
+| Llama 3.1 8B Q8_0 | 8.53 GB | 28.2 ± 0.1 tok/s | 35.4 ms | 241 GB/s | 1,142 tok/s |
+
+All three fit one line within 0.2%. Using file size as bytes read gives 259 GB/s + 2.4 ms per token, slightly above
+the 256 GB/s ceiling, because the input embedding table is only looked up, not read in full, each token. Correcting
+for it gives about **240 GB/s (94% of peak) + 2.3 ms per token**. The fixed cost is 24% of the 3B model's time per
+token but 7% of the 8B Q8's, so small models fall furthest short of their roofline. Q8 processes prompts faster
+than Q4 (prefill is compute-bound and Q8 is cheaper to unpack), while Q4 generates 1.65× faster for a 1.74× smaller file.
+
+![Roofline](perf/results/roofline_clean.png)
+
+### Measuring cleanly
+
+The same 8B Q4 model went from 28 to 47 tok/s with no code change. Each cause left its own fingerprint:
+
+| Cause | What it hurt | Fingerprint | Fix |
+| --- | --- | --- | --- |
+| Default power mode, other apps open | Everything | 28 → 42.5 tok/s with Best performance, 46.8 with apps closed | Plug in, Best performance, close apps |
+| Memory pressure from mmap | Generation, largest model | 23.7 ± 8.6 vs 28.3 ± 0.1 tok/s | `--load-mode none` |
+| Heat from back-to-back runs | Prefill | Last model's prefill halved | Short rests between models |
+| Idle power saving (screen off on walk-away) | Both | Flat slowdown with ± 0 after idle | Disable walk-away screen-off |
+
+A two-minute cooldown added to fix heat caused the idle power-saving problem; the fit's sanity check caught it.
+
+### Batching: nearly free to 4 users, a cliff at 5, scaling again at 16–32
+
+`perf/02_concurrency.py` drives a real `llama-server` with 1–16 simultaneous users; `llama-batched-bench` measures the
+same batch sizes on the raw GPU ([full table](perf/results/batched_bench.md)).
+
+| Users | Raw GPU total | Step time | Each user | Server total | Server TTFT p95 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 47 tok/s | 21.3 ms | 47 tok/s | 44 tok/s | 0.27 s |
+| 4 | 163 tok/s | 24.5 ms | 41 tok/s | 139 tok/s | 0.58 s |
+| 5 | 138 tok/s | 36.3 ms | 28 tok/s | | |
+| 8 | 166 tok/s | 48.1 ms | 21 tok/s | 100 tok/s | 0.90 s |
+| 16 | 199 tok/s | 80.6 ms | 12 tok/s | 157 tok/s | 1.57 s |
+| 32 | 357 tok/s | 89.6 ms | 11 tok/s | | |
+
+- **1–4 users share one pass over the weights:** step time barely moves, so output rises 3.5×.
+- **A 5th user makes every step 48% slower** and total output drops. The shape fits llama.cpp switching GPU code
+  paths above 4 sequences; that is inferred from the data, not yet confirmed in the source.
+- **From 16 to 32, step time is nearly flat**, so output reaches 7.6× one user.
+- **The server costs about 15%** versus the raw GPU (HTTP, scheduling, interleaving new prompts).
+
+**Decisions it supports:** cap interactive serving at 4 users (`-np 4`, about 40 tok/s each, about $0.069 per million
+tokens at a 20 tok/s-per-user target); run offline jobs at 32+ for 2.2× the output per hour. Cost assumes 90 W at
+$0.17/kWh and the $500 laptop over 3 years at full utilization; at 10% utilization the hardware share per token is 10×.
+
+![Concurrency](perf/results/concurrency_fine.png)
+
+```bash
+python perf/01_roofline.py --models-dir <folder of .gguf files> --no-mmap --cooldown 30
+python perf/02_concurrency.py --model <model.gguf> --levels 1,2,3,4,6,8,10,12,16
+llama-batched-bench -m <model.gguf> -ngl 99 --load-mode none -c 16384 -npp 128 -ntg 128 -npl 1,2,3,4,5,6,8,12,16,24,32
+```
+
 ## Limitations
 
 - An LLM judge is not a human, and two LLM judges disagreed on 37% of labels here. No judge has been validated
@@ -265,6 +340,7 @@ router/                  router, cache, privacy check, judge, LLM client, evalua
 gateway/                 FastAPI app, rate limiter, SQLite request log, dashboard page
 scripts/00-04_*.py       router pipeline: prompts, collect, judge, train, evaluate
 scripts/07-11_*.py       router experiments: features, learning curve, label noise, cascade, judges
+perf/                    performance lab: roofline sweep, concurrency load test, results
 scripts/05_cache_eval.py cache threshold sweep
 scripts/06_onboard_model.py  go/no-go gate for new models
 scripts/serve.py         start the gateway;  scripts/load_test.py  send test traffic

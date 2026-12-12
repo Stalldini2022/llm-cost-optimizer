@@ -8,3 +8,4 @@ data/gateway.db
 data/emb_*.npy
 .pytest_cache/
 /responses.jsonl
+perf/results/*.log

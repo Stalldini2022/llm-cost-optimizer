@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "date": "2026-12-12T06:34:21",
+    "machine": "Windows-11-10.0.26300-SP0",
+    "model": "C:\\Users\\astal\\.lmstudio\\models\\lmstudio-community\\Meta-Llama-3.1-8B-Instruct-GGUF\\Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+    "levels": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      8,
+      10,
+      12,
+      16
+    ],
+    "rounds": 3,
+    "n_predict": 256,
+    "ctx_per_slot": 1024,
+    "watts": 90,
+    "kwh_price": 0.17,
+    "hardware_cost": 500,
+    "years": 3,
+    "utilization": 1.0,
+    "power_per_hr": 0.015300000000000001,
+    "hardware_per_hr": 0.01902587519025875
+  },
+  "rows": [
+    {
+      "users": 1,
+      "requests": 3,
+      "throughput_tps": 44.00622697279586,
+      "user_tps_mean": 45.85047076336131,
+      "user_tps_min": 45.177214533465296,
+      "ttft_p50_s": 0.2512920999997732,
+      "ttft_p95_s": 0.2720172100003765,
+      "cost_per_m_tokens": 0.2166730934811075
+    },
+    {
+      "users": 2,
+      "requests": 6,
+      "throughput_tps": 80.17259824191154,
+      "user_tps_mean": 42.59937448001656,
+      "user_tps_min": 41.87503327423055,
+      "ttft_p50_s": 0.3982550999999148,
+      "ttft_p95_s": 0.43711754999981167,
+      "cost_per_m_tokens": 0.11893047674289882
+    },
+    {
+      "users": 3,
+      "requests": 9,
+      "throughput_tps": 112.46096374516259,
+      "user_tps_mean": 39.83797036345223,
+      "user_tps_min": 39.626018033192565,
+      "ttft_p50_s": 0.43313170000055834,
+      "ttft_p95_s": 0.43710514000031253,
+      "cost_per_m_tokens": 0.0847846667243021
+    },
+    {
+      "users": 4,
+      "requests": 12,
+      "throughput_tps": 138.86779665965983,
+      "user_tps_mean": 37.297289353974904,
+      "user_tps_min": 37.10772604247392,
+      "ttft_p50_s": 0.5295514500003264,
+      "ttft_p95_s": 0.577328650000527,
+      "cost_per_m_tokens": 0.06866217769693522
+    },
+    {
+      "users": 6,
+      "requests": 18,
+      "throughput_tps": 104.82430715898604,
+      "user_tps_mean": 18.74669809943842,
+      "user_tps_min": 15.054382984424095,
+      "ttft_p50_s": 0.6777145000000928,
+      "ttft_p95_s": 0.7300208600001041,
+      "cost_per_m_tokens": 0.09096139615944075
+    },
+    {
+      "users": 8,
+      "requests": 24,
+      "throughput_tps": 100.17299096198481,
+      "user_tps_mean": 13.07097254650238,
+      "user_tps_min": 12.474162768070897,
+      "ttft_p50_s": 0.8924540500001967,
+      "ttft_p95_s": 0.9032028250003805,
+      "cost_per_m_tokens": 0.09518499187316776
+    },
+    {
+      "users": 10,
+      "requests": 30,
+      "throughput_tps": 108.42791750234193,
+      "user_tps_mean": 11.593454089287025,
+      "user_tps_min": 9.079339649301605,
+      "ttft_p50_s": 1.0078750999996373,
+      "ttft_p95_s": 1.02492635000026,
+      "cost_per_m_tokens": 0.08793828702300296
+    },
+    {
+      "users": 12,
+      "requests": 36,
+      "throughput_tps": 107.76793824695135,
+      "user_tps_mean": 9.442985271362925,
+      "user_tps_min": 8.796051551112877,
+      "ttft_p50_s": 1.2534731999999167,
+      "ttft_p95_s": 1.2930875999995806,
+      "cost_per_m_tokens": 0.08847682794838256
+    },
+    {
+      "users": 16,
+      "requests": 48,
+      "throughput_tps": 157.11384947600294,
+      "user_tps_mean": 10.402216253588504,
+      "user_tps_min": 10.254403878406691,
+      "ttft_p50_s": 1.515984099999514,
+      "ttft_p95_s": 1.5702224199997545,
+      "cost_per_m_tokens": 0.06068825480648523
+    }
+  ]
+}

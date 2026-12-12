@@ -1,0 +1,2 @@
+model,size_gb,params_b,backend,tg_tps,tg_sd,pp_tps,pp_sd
+Meta-Llama-3.1-8B-Instruct-Q8_0.gguf,8.532934912,8.030261312,,23.67066,8.621735,1145.200129,19.887075
